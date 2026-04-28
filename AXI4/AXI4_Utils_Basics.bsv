@@ -181,12 +181,12 @@ endmodule
 module monitorAXI4_Master #(AXI4_Master#(a, b, c, d, e, f, g, h) master)
                            (Monitored#( AXI4_Master#(a, b, c, d, e, f, g, h)
                                       , AXI4_Events));
-  function f (x) = tuple2(True, isLast(x));
+  function Tuple2#(Bool, Bool) getEvents (t x) provisos (Has_isLast#(t)) = tuple2(True, isLast(x));
   let awMonitor <- monitorSource(master.aw);
-  let  wMonitor <- monitorSourceWith(master.w, f);
+  let  wMonitor <- monitorSourceWith(master.w, getEvents);
   let  bMonitor <- monitorSink(master.b);
   let arMonitor <- monitorSource(master.ar);
-  let  rMonitor <- monitorSinkWith(master.r, f);
+  let  rMonitor <- monitorSinkWith(master.r, getEvents);
   interface ifc = interface AXI4_Master;
     interface aw = awMonitor.ifc;
     interface  w = wMonitor.ifc;
@@ -208,12 +208,12 @@ endmodule
 module monitorAXI4_Slave #(AXI4_Slave#(a, b, c, d, e, f, g, h) slave)
                           (Monitored#( AXI4_Slave#(a, b, c, d, e, f, g, h)
                                      , AXI4_Events));
-  function f (x) = tuple2(True, isLast(x));
+  function Tuple2#(Bool, Bool) getEvents (t x) provisos (Has_isLast#(t)) = tuple2(True, isLast(x));
   let awMonitor <- monitorSink(slave.aw);
-  let  wMonitor <- monitorSinkWith(slave.w, f);
+  let  wMonitor <- monitorSinkWith(slave.w, getEvents);
   let  bMonitor <- monitorSource(slave.b);
   let arMonitor <- monitorSink(slave.ar);
-  let  rMonitor <- monitorSourceWith(slave.r, f);
+  let  rMonitor <- monitorSourceWith(slave.r, getEvents);
   interface ifc = interface AXI4_Slave;
     interface aw = awMonitor.ifc;
     interface  w = wMonitor.ifc;

@@ -112,13 +112,20 @@ module mkAXI4LiteBus #(
   end
 
   // connect with TwoWay buses
-  let wrapMaster = composeMWithInteger ( wrapMaster_SingleReq
-                                       , wrapMaster_WithIndex );
-  let wrapSlave = wrapSlave_HandleRouteBack;
+  // XXX The wrapMaster function does not typeCheck with the new
+  // default no-let-gen in the compiler. Duplicating the function
+  // works but ideally it would properly specify its types with
+  // the correct amount of genericity
+  let wrapMaster_write = composeMWithInteger ( wrapMaster_SingleReq
+                                             , wrapMaster_WithIndex );
+  let wrapMaster_read  = composeMWithInteger ( wrapMaster_SingleReq
+                                             , wrapMaster_WithIndex );
+  let wrapSlave_write = wrapSlave_HandleRouteBack;
+  let wrapSlave_read  = wrapSlave_HandleRouteBack;
   mkTwoWayBusNoRoute
-    (route, indexToOneHot, wrapMaster, wrapSlave, write_masters, write_slaves);
+    (route, indexToOneHot, wrapMaster_write, wrapSlave_write, write_masters, write_slaves);
   mkTwoWayBusNoRoute
-    (route, indexToOneHot, wrapMaster, wrapSlave, read_masters, read_slaves);
+    (route, indexToOneHot, wrapMaster_read , wrapSlave_read , read_masters , read_slaves);
 
 endmodule
 
